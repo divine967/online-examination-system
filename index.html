@@ -1,35 +1,13 @@
-<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Online Examination System</title><style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,Arial,sans-serif}
-body{background:#eef1f7;min-height:100vh;color:#1e293b}
-.topbar{background:linear-gradient(90deg,#1e1b4b,#4338ca);color:#fff;padding:18px 28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;box-shadow:0 4px 18px rgba(30,27,75,.35)}
-.topbar h1{font-size:24px;letter-spacing:.3px}.topbar p{opacity:.85;font-size:13px;margin-top:3px}
-.dev{background:rgba(255,255,255,.15);padding:8px 14px;border-radius:20px;font-size:13px;font-weight:600}
-.wrap{max-width:1120px;margin:22px auto;padding:0 16px 30px}
-.card{background:#fff;border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:0 2px 10px rgba(15,23,42,.07);border:1px solid #e2e8f0}
-.card h3{margin-bottom:12px;color:#312e81}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
-input,select,textarea{width:100%;padding:11px 12px;border:1.5px solid #cbd5e1;border-radius:9px;font-size:14.5px;background:#fff}
-input:focus,select:focus,textarea:focus{outline:none;border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.15)}
-button{background:#4f46e5;color:#fff;border:none;padding:10px 17px;border-radius:9px;font-size:14px;cursor:pointer;font-weight:600;transition:.15s}
-button:hover{background:#4338ca;transform:translateY(-1px)}
-button.red{background:#dc2626}button.green{background:#16a34a}button.gray{background:#64748b}button.amber{background:#d97706}
-button:disabled{opacity:.45;cursor:not-allowed;transform:none}
-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14.5px}
-th{background:#312e81;color:#fff;padding:11px;text-align:left;font-weight:600}
-td{padding:10px 11px;border-bottom:1px solid #e2e8f0}tr:hover td{background:#eef2ff}
-.stat{background:linear-gradient(135deg,#eef2ff,#e0e7ff);border:1px solid #c7d2fe;border-radius:12px;padding:16px;text-align:center}
-.stat b{font-size:25px;color:#312e81;display:block}.stat span{font-size:12.5px;color:#475569;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
-.badge{padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700}
-.green{background:#dcfce7;color:#166534}.yellow{background:#fef9c3;color:#854d0e}.redb{background:#fee2e2;color:#991b1b}.blueb{background:#dbeafe;color:#1e40af}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.progress{background:#e2e8f0;height:14px;border-radius:8px;overflow:hidden}
-.progress>div{height:100%;background:linear-gradient(90deg,#6366f1,#22c55e);transition:.4s}
-#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;padding:13px 22px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:.3s;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.3)}
-small{color:#64748b}
-@media print{.topbar,button{display:none}body{background:#fff}}
-</style></head><body><div class='topbar'><div><h1>Online Examination System</h1><p>3 categories • Negative marking • 50:50 lifeline • Leaderboard • Answer review</p></div><div class='dev'>Krishna Kumar Bharti • BCA • HTML / CSS / JavaScript</div></div><div class='wrap'>
+<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Online Examination System</title><link rel="stylesheet" href="style.css"></head><body>
+<div class='topbar'>
+<div>
+<h1>Online Examination System</h1>
+<p>3 categories • Negative marking • 50:50 lifeline • Leaderboard • Answer review</p></div>
+<div class='dev'>Krishna Kumar Bharti • BCA • HTML / CSS / JavaScript</div></div>
+<div class='wrap'>
 <div class='card' id='home'>
-<h3>Category chunein</h3><div class='grid'>
+<h3>Category chunein</h3>
+<div class='grid'>
 <button onclick="start('cs')">💻 Computer Science</button>
 <button onclick="start('gk')">🌍 General Knowledge</button>
 <button onclick="start('math')">🔢 Mathematics</button></div>
@@ -37,86 +15,16 @@ small{color:#64748b}
 <div class='card' id='quiz' style='display:none'>
 <div class='row' style='justify-content:space-between'><b id='qno'></b>
 <span>Score: <b id='liveScore'>0</b></span><b id='timer' style='color:#dc2626'></b></div>
-<div class='progress' style='margin:12px 0'><div id='bar' style='width:0%'></div></div>
-<h3 id='ques'></h3><div id='opts' class='grid'></div><br>
+<div class='progress' style='margin:12px 0'>
+<div id='bar' style='width:0%'></div></div>
+<h3 id='ques'></h3>
+<div id='opts' class='grid'></div>
+<br>
 <button class='amber' id='lifeBtn' onclick='lifeline()'>Use 50:50 Lifeline</button></div>
 <div class='card' id='result' style='display:none'></div>
-<div class='card'><h3>🏆 Leaderboard (saved)</h3><div id='board'></div></div>
-<script>
-function toast(m){let t=document.getElementById('toast');t.textContent=m;t.style.opacity=1;
-setTimeout(()=>t.style.opacity=0,2600)}
-function downloadCSV(name,rows){let csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
-let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
-a.download=name;a.click();toast('CSV file download ho gayi')}
-function barChart(id,labels,vals,color){let c=document.getElementById(id);if(!c)return;
-let x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
-let max=Math.max(...vals,1),bw=c.width/(labels.length*1.6);
-vals.forEach((v,i)=>{let h=v/max*(c.height-55),px=30+i*(bw*1.6);
-x.fillStyle=color||'#4f46e5';x.beginPath();x.roundRect(px,c.height-32-h,bw,h,5);x.fill();
-x.fillStyle='#1e293b';x.font='bold 13px Arial';x.fillText(v,px,c.height-38-h);
-x.font='12px Arial';x.fillText(labels[i],px,c.height-12);});}
-
-const BANK={
-cs:[["CPU ka full form?",["Central Processing Unit","Computer Personal Unit","Central Program Unit","Control Unit"],0],
-["1 GB = ?",["1000 MB","1024 MB","512 MB","2048 MB"],1],
-["Web page style karne ki language?",["HTML","Python","CSS","SQL"],2],
-["Binary ka base?",["10","8","16","2"],3],
-["DBMS ka example?",["MySQL","Chrome","Photoshop","VLC"],0],
-["RAM kaisi memory hai?",["Permanent","Volatile","Optical","Magnetic"],1],
-["IP address ka kaam?",["Speed","Storage","Device ki pehchan","Virus rokna"],2],
-["OS ka example?",["MS Word","Windows","Chrome","Excel"],1]],
-gk:[["Bharat ki rajdhani?",["Mumbai","Kolkata","New Delhi","Chennai"],2],
-["Bihar ki rajdhani?",["Patna","Gaya","Muzaffarpur","Bhagalpur"],0],
-["Sabse bada grah?",["Mars","Jupiter","Saturn","Earth"],1],
-["Taj Mahal kahan hai?",["Delhi","Jaipur","Agra","Lucknow"],2],
-["Bharat ka rashtriya pashu?",["Sher","Hathi","Bengal Tiger","Hiran"],2],
-["Pani ka formula?",["CO2","H2O","O2","NaCl"],1],
-["Olympic kitne saal me hota hai?",["2","3","4","5"],2],
-["Sabse lambi nadi (Bharat)?",["Yamuna","Ganga","Godavari","Narmada"],1]],
-math:[["15 x 6 = ?",["80","90","75","95"],1],
-["144 ka square root?",["11","12","13","14"],1],
-["100 ka 25% = ?",["20","25","30","40"],1],
-["7 + 8 x 2 = ?",["30","23","24","15"],1],
-["Prime number kaunsa hai?",["21","27","29","33"],2],
-["Triangle ke kono ka yog?",["90°","180°","270°","360°"],1],
-["2^5 = ?",["16","32","64","10"],1],
-["45 / 9 + 5 = ?",["10","9","8","14"],0]]};
-let Q=[],i=0,score=0,tInt,tLeft,answers=[],lifeUsed=false,cat='';
-function start(c){cat=c;Q=BANK[c];i=0;score=0;answers=[];lifeUsed=false;
- home.style.display='none';result.style.display='none';quiz.style.display='block';
- lifeBtn.disabled=false;show()}
-function show(){
- if(i>=Q.length)return finish();
- qno.textContent='Question '+(i+1)+' / '+Q.length;
- liveScore.textContent=score;bar.style.width=(i/Q.length*100)+'%';
- ques.textContent=Q[i][0];
- opts.innerHTML=Q[i][1].map((o,j)=>`<button class='gray' onclick='ans(${j},this)'>${o}</button>`).join('');
- tLeft=30;timer.textContent='⏱ 30s';clearInterval(tInt);
- tInt=setInterval(()=>{tLeft--;timer.textContent='⏱ '+tLeft+'s';
-  if(tLeft<=0){clearInterval(tInt);answers.push(-1);i++;show()}},1000);}
-function ans(j){clearInterval(tInt);answers.push(j);
- if(j===Q[i][2]){score+=4;toast('Sahi jawab! +4')}else{score-=1;toast('Galat! -1 (sahi: '+Q[i][1][Q[i][2]]+')')}
- i++;setTimeout(show,650)}
-function lifeline(){if(lifeUsed)return;lifeUsed=true;lifeBtn.disabled=true;
- let wrong=Q[i][1].map((o,j)=>j).filter(j=>j!==Q[i][2]).sort(()=>Math.random()-.5).slice(0,2);
- [...opts.children].forEach((b,j)=>{if(wrong.includes(j))b.style.visibility='hidden'});
- toast('50:50 lifeline use ho gayi')}
-function finish(){quiz.style.display='none';result.style.display='block';
- let name=prompt('Leaderboard ke liye apna naam likhein:','Krishna Kumar Bharti')||'Student';
- let lb=JSON.parse(localStorage.getItem('leaderboard')||'[]');
- lb.push({name:name,cat:cat,score:score,date:new Date().toLocaleDateString('en-IN')});
- lb.sort((a,b)=>b.score-a.score);localStorage.setItem('leaderboard',JSON.stringify(lb.slice(0,10)));
- let pct=Math.round(score/(Q.length*4)*100);
- result.innerHTML=`<h3 style='text-align:center'>Result: ${score} / ${Q.length*4} marks (${pct}%)</h3>`+
- Q.map((q,k)=>`<p>${k+1}. ${q[0]}<br><b style='color:${answers[k]===q[2]?'#16a34a':'#dc2626'}'>
- Aapka jawab: ${answers[k]>=0?q[1][answers[k]]:'Time out'} | Sahi: ${q[1][q[2]]}</b></p><br>`).join('')+
- `<button onclick='location.reload()'>Dobara Khelein</button>`;
- renderBoard();}
-function renderBoard(){
- let lb=JSON.parse(localStorage.getItem('leaderboard')||'[]');
- board.innerHTML=lb.length?'<table><tr><th>Rank</th><th>Name</th><th>Category</th><th>Score</th><th>Date</th></tr>'+
- lb.map((x,i)=>`<tr><td>${i+1}</td><td>${x.name}</td><td>${x.cat.toUpperCase()}</td><td><b>${x.score}</b></td><td>${x.date}</td></tr>`).join('')+'</table>'
- :'<p>Abhi koi score save nahi hai. Quiz khelo aur leaderboard me naam lao!</p>';}
-renderBoard();
-</script>
-</div><div id='toast'></div></body></html>
+<div class='card'>
+<h3>🏆 Leaderboard (saved)</h3>
+<div id='board'></div></div>
+<script src="script.js"></script>
+</div>
+<div id='toast'></div></body></html>
